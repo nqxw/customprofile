@@ -1,0 +1,11 @@
+{
+    "name": "CustomProfile",
+    "description": "Customise your profile and see the profiles others shared. Based on Endcord's plugin.",
+    "authors": [
+        {
+            "name": "rootpoi and contributors (Endcord)"
+        }
+    ],
+    "main": "index.js",
+    "hash": "708ebd2ecb940d055c680dc695446c5a7ba39a3e74f8cf6fe3e1c9053cd3e1fe"
+}
