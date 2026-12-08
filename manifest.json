@@ -3,9 +3,9 @@
     "description": "Customise your profile and see the profiles others shared. Based on Endcord's plugin.",
     "authors": [
         {
-            "name": "rootpoi and contributors (Endcord)"
+            "name": "sy"
         }
     ],
     "main": "index.js",
-    "hash": "708ebd2ecb940d055c680dc695446c5a7ba39a3e74f8cf6fe3e1c9053cd3e1fe"
+    "hash": "3e655be37641b6f182f4003a11a6698fe8a0af00ee434612d0629dbcb0f8580e"
 }

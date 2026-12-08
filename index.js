@@ -188,6 +188,13 @@ var customProfile = (()=>{
             ApplicationCommandOptionType = {};
         }
     });
+    // shims/react-native.js
+    var ActivityIndicator, FlatList, Image, Linking, NativeModules, PixelRatio, Pressable, ScrollView, Share, Text2, View, processColor, useWindowDimensions;
+    var init_react_native = __esm({
+        "shims/react-native.js" () {
+            ({ ActivityIndicator, FlatList, Image, Linking, NativeModules, PixelRatio, Pressable, ScrollView, Share, Text: Text2, View, processColor, useWindowDimensions } = window.bunny.metro.common.ReactNative);
+        }
+    });
     // shims/jsx.js
     var jsx, jsxs, Fragment;
     var init_jsx = __esm({
@@ -324,13 +331,6 @@ var customProfile = (()=>{
                 right: "modules/chat_input/native/action_buttons/ChatInputRightActions.tsx"
             };
             toolboxActions = /* @__PURE__ */ new Map();
-        }
-    });
-    // shims/react-native.js
-    var ActivityIndicator, FlatList, Image, Linking, NativeModules, PixelRatio, Pressable, ScrollView, Share, Text2, View, processColor, useWindowDimensions;
-    var init_react_native = __esm({
-        "shims/react-native.js" () {
-            ({ ActivityIndicator, FlatList, Image, Linking, NativeModules, PixelRatio, Pressable, ScrollView, Share, Text: Text2, View, processColor, useWindowDimensions } = window.bunny.metro.common.ReactNative);
         }
     });
     // src/utils/externalLinks.ts
@@ -4078,6 +4078,7 @@ var customProfile = (()=>{
         default: ()=>index_default
     });
     init_libs();
+    init_react_native();
     // src/plugins/customProfile/index.tsx
     init_libs();
     init_libs();
@@ -5052,47 +5053,53 @@ var customProfile = (()=>{
     function Settings() {
         vendetta.storage.useProxy(store);
         var Open = customProfile_default.SettingsComponent;
-        return /* @__PURE__ */ jsxs(Fragment, {
-            children: [
-                /* @__PURE__ */ jsx(TableRowGroup, {
-                    title: "CustomProfile",
-                    children: /* @__PURE__ */ jsx(TableSwitchRow, {
-                        label: "Show other people's shared profiles",
-                        value: store.showOthers,
-                        onValueChange: (v)=>store.showOthers = v
+        return /* @__PURE__ */ jsx(ScrollView, {
+            contentContainerStyle: {
+                padding: 16
+            },
+            children: /* @__PURE__ */ jsxs(Stack, {
+                spacing: 16,
+                children: [
+                    /* @__PURE__ */ jsx(TableRowGroup, {
+                        title: "CustomProfile",
+                        children: /* @__PURE__ */ jsx(TableSwitchRow, {
+                            label: "Show other people's shared profiles",
+                            value: store.showOthers,
+                            onValueChange: (v)=>store.showOthers = v
+                        })
+                    }),
+                    /* @__PURE__ */ jsx(TableRowGroup, {
+                        title: "Chat bar button",
+                        children: [
+                            [
+                                "Hidden",
+                                "none"
+                            ],
+                            [
+                                "Left of the message box",
+                                "left"
+                            ],
+                            [
+                                "Right of the message box",
+                                "right"
+                            ]
+                        ].map((param)=>{
+                            var [label, value] = param;
+                            return /* @__PURE__ */ jsx(TableRow, {
+                                label,
+                                trailing: store.button === value ? /* @__PURE__ */ jsx(Text, {
+                                    variant: "text-md/bold",
+                                    children: "\u2713"
+                                }) : void 0,
+                                onPress: ()=>store.button = value
+                            }, value);
+                        })
+                    }),
+                    /* @__PURE__ */ jsx(Open, {
+                        store
                     })
-                }),
-                /* @__PURE__ */ jsx(TableRowGroup, {
-                    title: "Chat bar button",
-                    children: [
-                        [
-                            "Hidden",
-                            "none"
-                        ],
-                        [
-                            "Left of the message box",
-                            "left"
-                        ],
-                        [
-                            "Right of the message box",
-                            "right"
-                        ]
-                    ].map((param)=>{
-                        var [label, value] = param;
-                        return /* @__PURE__ */ jsx(TableRow, {
-                            label,
-                            trailing: store.button === value ? /* @__PURE__ */ jsx(Text, {
-                                variant: "text-md/bold",
-                                children: "\u2713"
-                            }) : void 0,
-                            onPress: ()=>store.button = value
-                        }, value);
-                    })
-                }),
-                /* @__PURE__ */ jsx(Open, {
-                    store
-                })
-            ]
+                ]
+            })
         });
     }
     var index_default = {
