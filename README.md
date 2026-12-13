@@ -21,3 +21,4 @@ Only people running this or a compatible plugin see them. Client mods are agains
 ## License
 
 GPL-3.0-or-later. Original code © 2026 rootpoi and contributors. Modified December 2026: repackaged as a standalone plugin.
+

@@ -516,12 +516,12 @@ var customProfile = (()=>{
     function hasAnyCustomData(pd) {
         var _pd_customBadgeIds;
         if (!pd) return false;
-        return !!(pd.username || pd.globalName || pd.avatar || pd.banner || pd.bio || pd.pronouns || pd.accentColor != null || pd.accentColor2 != null || pd.profileEffectId || pd.profileFrameId || pd.decorationAsset || pd.nameplate || pd.displayNameStyles || pd.badgeFlags != null && pd.badgeFlags > 0 || ((_pd_customBadgeIds = pd.customBadgeIds) === null || _pd_customBadgeIds === void 0 ? void 0 : _pd_customBadgeIds.length) || pd.tieredBadges && Object.keys(pd.tieredBadges).length || pd.nitroLevel != null && pd.nitroLevel >= 0 || pd.boostMonths != null && pd.boostMonths >= 0 || pd.nitro || pd.oldName || pd.createdAt);
+        return !!(pd.username || pd.globalName || pd.avatar || pd.banner || pd.bio || pd.pronouns || pd.accentColor != null || pd.accentColor2 != null || pd.profileEffectId || pd.profileFrameId || pd.decorationAsset || pd.nameplate || pd.displayNameStyles || pd.badgeFlags != null && pd.badgeFlags > 0 || ((_pd_customBadgeIds = pd.customBadgeIds) === null || _pd_customBadgeIds === void 0 ? void 0 : _pd_customBadgeIds.length) || pd.tieredBadges && Object.keys(pd.tieredBadges).length || pd.nitroLevel != null && pd.nitroLevel >= 0 || pd.boostMonths != null && pd.boostMonths >= 0 || pd.nitro || pd.appTag || pd.badgeImage || pd.oldName || pd.createdAt);
     }
     function hasCustomBadgesConfigured(pd) {
         var _pd_customBadgeIds;
         if (!pd) return false;
-        return !!(pd.badgeFlags != null && pd.badgeFlags > 0 || ((_pd_customBadgeIds = pd.customBadgeIds) === null || _pd_customBadgeIds === void 0 ? void 0 : _pd_customBadgeIds.length) || pd.tieredBadges && Object.keys(pd.tieredBadges).length || pd.nitroLevel != null && pd.nitroLevel >= 0 || pd.boostMonths != null && pd.boostMonths >= 0);
+        return !!(pd.badgeFlags != null && pd.badgeFlags > 0 || ((_pd_customBadgeIds = pd.customBadgeIds) === null || _pd_customBadgeIds === void 0 ? void 0 : _pd_customBadgeIds.length) || pd.badgeImage || pd.tieredBadges && Object.keys(pd.tieredBadges).length || pd.nitroLevel != null && pd.nitroLevel >= 0 || pd.boostMonths != null && pd.boostMonths >= 0);
     }
     function buildBadges(data, translate) {
         var _loop = function(id) {
@@ -619,6 +619,11 @@ var customProfile = (()=>{
                 });
             }
         }
+        if (data.badgeImage) push({
+            key: "custom_image",
+            icon: data.badgeImage,
+            label: data.badgeLabel || translate("Custom badge")
+        });
         return out;
     }
     var FLAG, OLD_NAME_BADGE_ICON, BADGES, SPECIAL_BADGES, GIFT_IDS, GIFT_TIER_NAMES, NITRO_LEVELS, NITRO_LEVEL_MONTHS, BOOST_LABELS, BOOST_MONTHS, BOOST_ICONS, TIERED_BADGES, AVATAR_DECORATIONS, CollectibleType;
@@ -1295,8 +1300,10 @@ var customProfile = (()=>{
         set("bio", shown(r.bio, 400, HIDDEN_IN_BIO));
         set("pronouns", shown(r.pronouns, 40));
         set("oldName", shown(r.oldName, 32));
-        set("avatar", matching(text(r.avatar, MAX_PICTURE_LINK), DISCORD_CDN));
-        set("banner", matching(text(r.banner, MAX_PICTURE_LINK), DISCORD_CDN));
+        set("avatar", imageOk(text(r.avatar, MAX_PICTURE_LINK), DISCORD_CDN));
+        set("banner", imageOk(text(r.banner, MAX_PICTURE_LINK), DISCORD_CDN));
+        set("badgeImage", imageOk(text(r.badgeImage, MAX_PICTURE_LINK), BADGE_IMAGE));
+        set("badgeLabel", typeof r.badgeLabel === "string" ? shown(r.badgeLabel.slice(0, 30), 30) : void 0);
         set("accentColor", int(r.accentColor, 0, 16777215));
         set("accentColor2", int(r.accentColor2, 0, 16777215));
         set("badgeFlags", int(r.badgeFlags, 0, Math.pow(2, 31) - 1));
@@ -1304,6 +1311,7 @@ var customProfile = (()=>{
         set("nitroSince", matching(r.nitroSince, DATE));
         set("boostMonths", int(r.boostMonths, 0, 30));
         if (typeof r.nitro === "boolean") out.nitro = r.nitro;
+        if (typeof r.appTag === "boolean") out.appTag = r.appTag;
         var decoration = matching(r.decorationAsset, DECORATION);
         if (decoration && !isObjectsOwnName(decoration)) out.decorationAsset = decoration;
         set("profileEffectId", matching(r.profileEffectId, SNOWFLAKE));
@@ -1364,7 +1372,8 @@ var customProfile = (()=>{
         var files = Array.isArray(attachments) ? attachments : [];
         for (var key of [
             "avatar",
-            "banner"
+            "banner",
+            "badgeImage"
         ])_loop(key);
         var _sanitizeShared;
         return (_sanitizeShared = sanitizeShared(raw)) !== null && _sanitizeShared !== void 0 ? _sanitizeShared : {};
@@ -1384,17 +1393,19 @@ var customProfile = (()=>{
         var _sanitizeShared;
         var checked = (_sanitizeShared = sanitizeShared(_object_spread_props(_object_spread({}, data), {
             avatar: void 0,
-            banner: void 0
+            banner: void 0,
+            badgeImage: void 0
         }))) !== null && _sanitizeShared !== void 0 ? _sanitizeShared : {};
         for (var key of Object.keys(data)){
             if (!SHARED_KEYS.includes(key) || PRIVATE_KEYS.includes(key)) continue;
-            if (key === "avatar" || key === "banner") shared[key] = data[key];
+            if (key === "avatar" || key === "banner" || key === "badgeImage") shared[key] = data[key];
             else if (checked[key] !== void 0) shared[key] = checked[key];
         }
         var pictures = [];
         for (var key1 of [
             "avatar",
-            "banner"
+            "banner",
+            "badgeImage"
         ]){
             var value = data[key1];
             if (typeof value !== "string" || !value) {
@@ -1409,7 +1420,7 @@ var customProfile = (()=>{
                     continue;
                 }
             }
-            if (!DISCORD_CDN.test(value) || value.length > MAX_PICTURE_LINK) delete shared[key1];
+            if (!imageOk(value, key1 === "badgeImage" ? BADGE_IMAGE : DISCORD_CDN) || value.length > MAX_PICTURE_LINK) delete shared[key1];
         }
         var content = PREFIX + JSON.stringify(shared);
         if (content.length > MAX_CONTENT && typeof shared.bio === "string") {
@@ -1433,9 +1444,9 @@ var customProfile = (()=>{
         return PREFIX + JSON.stringify(shared);
     }
     function fingerprint(data) {
-        var _data_avatar, _data_banner;
-        var _data_avatar_length, _data_banner_length;
-        var text2 = data ? "".concat(writeProfileMessage(data).content + ((_data_avatar_length = (_data_avatar = data.avatar) === null || _data_avatar === void 0 ? void 0 : _data_avatar.length) !== null && _data_avatar_length !== void 0 ? _data_avatar_length : 0), ":").concat((_data_banner_length = (_data_banner = data.banner) === null || _data_banner === void 0 ? void 0 : _data_banner.length) !== null && _data_banner_length !== void 0 ? _data_banner_length : 0) : "";
+        var _data_avatar, _data_banner, _data_badgeImage;
+        var _data_avatar_length, _data_banner_length, _data_badgeImage_length;
+        var text2 = data ? "".concat(writeProfileMessage(data).content + ((_data_avatar_length = (_data_avatar = data.avatar) === null || _data_avatar === void 0 ? void 0 : _data_avatar.length) !== null && _data_avatar_length !== void 0 ? _data_avatar_length : 0), ":").concat((_data_banner_length = (_data_banner = data.banner) === null || _data_banner === void 0 ? void 0 : _data_banner.length) !== null && _data_banner_length !== void 0 ? _data_banner_length : 0, ":").concat((_data_badgeImage_length = (_data_badgeImage = data.badgeImage) === null || _data_badgeImage === void 0 ? void 0 : _data_badgeImage.length) !== null && _data_badgeImage_length !== void 0 ? _data_badgeImage_length : 0) : "";
         var hash = 2166136261;
         for(var i = 0; i < text2.length; i++)hash = Math.imul(hash ^ text2.charCodeAt(i), 16777619);
         return "".concat((hash >>> 0).toString(36), ".").concat(text2.length);
@@ -1456,12 +1467,15 @@ var customProfile = (()=>{
         }
         return n === out.length ? out : out.slice(0, n);
     }
-    var PREFIX, MAX_CONTENT, DISCORD_CDN, TOKEN, SNOWFLAKE, ASSET_PATH, DATE, UNSAFE_KEYS, DECORATION, PALETTE, MAX_PICTURE_LINK, HIDDEN, HIDDEN_IN_BIO, isObjectsOwnName, PRIVATE_KEYS, SHARED_KEYS, text, shown, int, matching, isRecord, EMPTY_PROFILE_MESSAGE, isEmptyProfile, newer, BASE64, BASE64_INDEX;
+    var PREFIX, MAX_CONTENT, DISCORD_CDN, BADGE_IMAGE, serverImages, imageOk, TOKEN, SNOWFLAKE, ASSET_PATH, DATE, UNSAFE_KEYS, DECORATION, PALETTE, MAX_PICTURE_LINK, HIDDEN, HIDDEN_IN_BIO, isObjectsOwnName, PRIVATE_KEYS, SHARED_KEYS, text, shown, int, matching, isRecord, EMPTY_PROFILE_MESSAGE, isEmptyProfile, newer, BASE64, BASE64_INDEX;
     var init_sharingFormat = __esm({
         "src/plugins/customProfile/sharingFormat.ts" () {
             PREFIX = "ecp1 ";
             MAX_CONTENT = 2e3;
             DISCORD_CDN = /^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/[^\s"'<>]+$/;
+            BADGE_IMAGE = /^https:\/\/(?:(?:cdn|media)\.discordapp\.(?:com|net)\/[^\s"'<>]+|i\.imgur\.com\/[A-Za-z0-9]{4,20}\.(?:png|jpe?g|gif|webp))$/;
+            serverImages = null;
+            imageOk = (value, pattern)=>typeof value === "string" && (pattern.test(value) || !!serverImages && value.startsWith("".concat(serverImages, "/img/")) && /^[\w./-]+$/.test(value.slice(serverImages.length + 5)) && !value.includes("..")) ? value : void 0;
             TOKEN = /^[\w.-]{1,80}$/;
             SNOWFLAKE = /^\d{1,25}$/;
             ASSET_PATH = /^(?!.*\.\.)[\w\-./]{1,160}$/;
@@ -1498,6 +1512,9 @@ var customProfile = (()=>{
                 "nitroSince",
                 "boostMonths",
                 "nitro",
+                "appTag",
+                "badgeImage",
+                "badgeLabel",
                 "decorationAsset",
                 "profileEffectId",
                 "profileFrameId",
@@ -2629,8 +2646,8 @@ var customProfile = (()=>{
             }));
     }
     function ImageField(param) {
-        var { label, value, onChange: onChange3, isAvatar } = param;
-        var pick = ()=>pickImage(isAvatar ? 512 : 1200, isAvatar ? 512 : 480).then((uri)=>uri && onChange3(uri)).catch(toastError);
+        var { label, value, onChange: onChange3, isAvatar, isBadge } = param;
+        var pick = ()=>(isBadge ? pickImage(128, 128) : pickImage(isAvatar ? 512 : 1200, isAvatar ? 512 : 480)).then((uri)=>uri && onChange3(uri)).catch(toastError);
         return /* @__PURE__ */ jsxs(Stack, {
             spacing: 8,
             children: [
@@ -2639,7 +2656,7 @@ var customProfile = (()=>{
                 }),
                 value ? /* @__PURE__ */ jsx(View, {
                     style: {
-                        alignItems: isAvatar ? "center" : "stretch"
+                        alignItems: isAvatar || isBadge ? "center" : "stretch"
                     },
                     children: /* @__PURE__ */ jsx(Image, {
                         source: {
@@ -2647,7 +2664,11 @@ var customProfile = (()=>{
                         },
                         resizeMode: "cover",
                         resizeMethod: "resize",
-                        style: isAvatar ? {
+                        style: isBadge ? {
+                            width: 48,
+                            height: 48,
+                            borderRadius: 8
+                        } : isAvatar ? {
                             width: 80,
                             height: 80,
                             borderRadius: 40,
@@ -3076,7 +3097,7 @@ var customProfile = (()=>{
             }
             onClose();
         };
-        var _data_username, _data_globalName, _data_avatar, _data_nitro, _data_banner, _data_bio, _data_pronouns, _data_createdAt, _data_email, _data_phone, _data_nitroLevel, _data_nitroSince;
+        var _data_username, _data_globalName, _data_badgeImage, _data_badgeLabel, _data_avatar, _data_appTag, _data_nitro, _data_banner, _data_bio, _data_pronouns, _data_createdAt, _data_email, _data_phone, _data_nitroLevel, _data_nitroSince;
         return /* @__PURE__ */ jsxs(View, {
             style: {
                 flex: 1
@@ -3135,19 +3156,39 @@ var customProfile = (()=>{
                                 onChange: (v)=>set("globalName", v)
                             }),
                             /* @__PURE__ */ jsx(ImageField, {
+                                label: t("Custom picture badge (link or file)"),
+                                value: (_data_badgeImage = data.badgeImage) !== null && _data_badgeImage !== void 0 ? _data_badgeImage : "",
+                                onChange: (v)=>set("badgeImage", v || void 0),
+                                isBadge: true
+                            }),
+                            /* @__PURE__ */ jsx(TextInput, {
+                                label: t("Picture badge name"),
+                                value: (_data_badgeLabel = data.badgeLabel) !== null && _data_badgeLabel !== void 0 ? _data_badgeLabel : "",
+                                placeholder: t("Custom badge"),
+                                onChange: (v)=>set("badgeLabel", v.slice(0, 30) || void 0)
+                            }),
+                            /* @__PURE__ */ jsx(ImageField, {
                                 label: t("Profile picture"),
                                 value: (_data_avatar = data.avatar) !== null && _data_avatar !== void 0 ? _data_avatar : "",
                                 onChange: (v)=>set("avatar", v),
                                 isAvatar: true
                             }),
-                            /* @__PURE__ */ jsx(TableRowGroup, {
+                            /* @__PURE__ */ jsxs(TableRowGroup, {
                                 title: t("Nitro"),
-                                children: /* @__PURE__ */ jsx(TableSwitchRow, {
-                                    label: t("Simulate Nitro"),
-                                    subLabel: t("Enables gradient profile color"),
-                                    value: (_data_nitro = data.nitro) !== null && _data_nitro !== void 0 ? _data_nitro : false,
-                                    onValueChange: (v)=>set("nitro", v)
-                                })
+                                children: [
+                                    /* @__PURE__ */ jsx(TableSwitchRow, {
+                                        label: t("Show APP tag"),
+                                        subLabel: t("Shows a small APP tag next to your name, visible to people using this plugin"),
+                                        value: (_data_appTag = data.appTag) !== null && _data_appTag !== void 0 ? _data_appTag : false,
+                                        onValueChange: (v)=>set("appTag", v)
+                                    }),
+                                    /* @__PURE__ */ jsx(TableSwitchRow, {
+                                        label: t("Simulate Nitro"),
+                                        subLabel: t("Enables gradient profile color"),
+                                        value: (_data_nitro = data.nitro) !== null && _data_nitro !== void 0 ? _data_nitro : false,
+                                        onValueChange: (v)=>set("nitro", v)
+                                    })
+                                ]
                             }),
                             stage >= 1 && /* @__PURE__ */ jsxs(Fragment, {
                                 children: [
@@ -4595,6 +4636,10 @@ var customProfile = (()=>{
             }));
             var nameStyle = knownNameStyle(pd.displayNameStyles);
             if (nameStyle) setProp("displayNameStyles", nameStyle);
+            if (pd.appTag) {
+                setProp("bot", true);
+                setProp("isNonUserBot", ()=>true, false);
+            }
             var flags = pd.badgeFlags != null && pd.badgeFlags > 0 ? pd.badgeFlags : void 0;
             setProp("publicFlags", flags !== null && flags !== void 0 ? flags : real.publicFlags);
             setProp("flags", flags !== null && flags !== void 0 ? flags : real.flags);
