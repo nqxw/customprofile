@@ -21,6 +21,16 @@ export const PREFIX = "ecp1 ";
 export const MAX_CONTENT = 2000;
 
 export const DISCORD_CDN = /^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/[^\s"'<>]+$/;
+/** A badge picture may also be on imgur, which only serves the picture and shows nobody's address to its owner */
+const BADGE_IMAGE = /^https:\/\/(?:(?:cdn|media)\.discordapp\.(?:com|net)\/[^\s"'<>]+|i\.imgur\.com\/[A-Za-z0-9]{4,20}\.(?:png|jpe?g|gif|webp))$/;
+/** Where this plugin's profile server keeps pictures: set once the server is known */
+let serverImages: string | null = null;
+export function setImageOrigin(origin: string) {
+    serverImages = origin ? origin.replace(/\/+$/, "") : null;
+}
+const imageOk = (value: unknown, pattern: RegExp) => typeof value === "string" && (pattern.test(value)
+    || !!serverImages && value.startsWith(`${serverImages}/img/`) && /^[\w./-]+$/.test(value.slice(serverImages.length + 5)) && !value.includes(".."))
+    ? value as string : undefined;
 const TOKEN = /^[\w.-]{1,80}$/;
 export const SNOWFLAKE = /^\d{1,25}$/;
 const ASSET_PATH = /^(?!.*\.\.)[\w\-./]{1,160}$/;
@@ -45,7 +55,7 @@ const PRIVATE_KEYS = ["email", "phone", "createdAt", "copiedUserId"] as const;
 /** Every field a shared profile may set, as on Endcord PC */
 export const SHARED_KEYS = [
     "username", "globalName", "bio", "pronouns", "oldName", "avatar", "banner", "accentColor", "accentColor2", "badgeFlags",
-    "nitroLevel", "nitroSince", "boostMonths", "nitro", "decorationAsset", "profileEffectId", "profileFrameId",
+    "nitroLevel", "nitroSince", "boostMonths", "nitro", "appTag", "badgeImage", "badgeLabel", "decorationAsset", "profileEffectId", "profileFrameId",
     "customBadgeIds", "tieredBadges", "nameplate", "displayNameStyles",
 ] as const;
 
@@ -71,8 +81,10 @@ export function sanitizeShared(raw: unknown): CustomProfileData | null {
     set("bio", shown(r.bio, 400, HIDDEN_IN_BIO));
     set("pronouns", shown(r.pronouns, 40));
     set("oldName", shown(r.oldName, 32));
-    set("avatar", matching(text(r.avatar, MAX_PICTURE_LINK), DISCORD_CDN));
-    set("banner", matching(text(r.banner, MAX_PICTURE_LINK), DISCORD_CDN));
+    set("avatar", imageOk(text(r.avatar, MAX_PICTURE_LINK), DISCORD_CDN));
+    set("banner", imageOk(text(r.banner, MAX_PICTURE_LINK), DISCORD_CDN));
+    set("badgeImage", imageOk(text(r.badgeImage, MAX_PICTURE_LINK), BADGE_IMAGE));
+    set("badgeLabel", typeof r.badgeLabel === "string" ? shown(r.badgeLabel.slice(0, 30), 30) : undefined);
     set("accentColor", int(r.accentColor, 0, 0xFFFFFF));
     set("accentColor2", int(r.accentColor2, 0, 0xFFFFFF));
     set("badgeFlags", int(r.badgeFlags, 0, 2 ** 31 - 1));
@@ -80,6 +92,7 @@ export function sanitizeShared(raw: unknown): CustomProfileData | null {
     set("nitroSince", matching(r.nitroSince, DATE));
     set("boostMonths", int(r.boostMonths, 0, 30));
     if (typeof r.nitro === "boolean") out.nitro = r.nitro;
+    if (typeof r.appTag === "boolean") out.appTag = r.appTag;
     // It ends up in a link, and Discord's decorations are a hash or a shop number: no dots, and no name of an object's own
     const decoration = matching(r.decorationAsset, DECORATION);
     if (decoration && !isObjectsOwnName(decoration)) out.decorationAsset = decoration;
@@ -142,7 +155,7 @@ export function readProfileMessage(content: string, attachments: Attachments = [
     if (!isRecord(raw)) return null;
     const files = Array.isArray(attachments) ? attachments : [];
     // A picture uploaded with the message is named "att:<file name>"
-    for (const key of ["avatar", "banner"] as const) {
+    for (const key of ["avatar", "banner", "badgeImage"] as const) {
         const ref = raw[key];
         if (typeof ref === "string" && ref.startsWith("att:")) raw[key] = files.find(file => file?.filename === ref.slice(4))?.url;
     }
@@ -157,7 +170,7 @@ export const isEmptyProfile = (data: CustomProfileData | null | undefined) => !d
 
 /** A picture picked on this phone, to upload with the profile message */
 export interface SharedPicture {
-    key: "avatar" | "banner";
+    key: "avatar" | "banner" | "badgeImage";
     filename: string;
     mime: string;
     base64: string;
@@ -178,15 +191,15 @@ export function writeProfileMessage(data: CustomProfileData) {
     const shared: Record<string, unknown> = {};
     // Only the fields others may see, in the order they were saved in, like Endcord PC's copy without the private ones.
     // And only as a reader would take them: what's saved here can come from a restored backup, which is someone's file
-    const checked = (sanitizeShared({ ...data, avatar: undefined, banner: undefined }) ?? {}) as Record<string, unknown>;
+    const checked = (sanitizeShared({ ...data, avatar: undefined, banner: undefined, badgeImage: undefined }) ?? {}) as Record<string, unknown>;
     for (const key of Object.keys(data)) {
         if (!(SHARED_KEYS as readonly string[]).includes(key) || (PRIVATE_KEYS as readonly string[]).includes(key)) continue;
-        if (key === "avatar" || key === "banner") shared[key] = (data as Record<string, unknown>)[key];
+        if (key === "avatar" || key === "banner" || key === "badgeImage") shared[key] = (data as Record<string, unknown>)[key];
         else if (checked[key] !== undefined) shared[key] = checked[key];
     }
 
     const pictures: SharedPicture[] = [];
-    for (const key of ["avatar", "banner"] as const) {
+    for (const key of ["avatar", "banner", "badgeImage"] as const) {
         const value = data[key];
         if (typeof value !== "string" || !value) {
             delete shared[key];
@@ -201,7 +214,7 @@ export function writeProfileMessage(data: CustomProfileData) {
             }
         }
         // Only pictures on Discord's servers can be shown to others; anything else stays on this phone
-        if (!DISCORD_CDN.test(value) || value.length > MAX_PICTURE_LINK) delete shared[key];
+        if (!imageOk(value, key === "badgeImage" ? BADGE_IMAGE : DISCORD_CDN) || value.length > MAX_PICTURE_LINK) delete shared[key];
     }
 
     let content = PREFIX + JSON.stringify(shared);
@@ -226,7 +239,7 @@ export function withoutPictures(content: string, keys: SharedPicture["key"][]) {
 
 /** Short, and the same for the same profile: what was shared, without keeping a copy of it. As on Endcord PC */
 export function fingerprint(data: CustomProfileData | null) {
-    const text = data ? `${writeProfileMessage(data).content + (data.avatar?.length ?? 0)}:${data.banner?.length ?? 0}` : "";
+    const text = data ? `${writeProfileMessage(data).content + (data.avatar?.length ?? 0)}:${data.banner?.length ?? 0}:${data.badgeImage?.length ?? 0}` : "";
     let hash = 2166136261;
     for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
     return `${(hash >>> 0).toString(36)}.${text.length}`;

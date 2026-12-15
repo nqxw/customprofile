@@ -178,16 +178,18 @@ function pickImage(maxWidth: number, maxHeight: number): Promise<string | undefi
     ));
 }
 
-function ImageField({ label, value, onChange, isAvatar }: { label: string; value: string; onChange: (v: string) => void; isAvatar?: boolean; }) {
-    const pick = () => pickImage(isAvatar ? 512 : 1200, isAvatar ? 512 : 480).then(uri => uri && onChange(uri)).catch(toastError);
+function ImageField({ label, value, onChange, isAvatar, isBadge }: { label: string; value: string; onChange: (v: string) => void; isAvatar?: boolean; isBadge?: boolean; }) {
+    const pick = () => (isBadge ? pickImage(128, 128) : pickImage(isAvatar ? 512 : 1200, isAvatar ? 512 : 480)).then(uri => uri && onChange(uri)).catch(toastError);
     return <Stack spacing={8}>
         <SectionLabel>{label}</SectionLabel>
-        {value ? <View style={{ alignItems: isAvatar ? "center" : "stretch" }}>
+        {value ? <View style={{ alignItems: isAvatar || isBadge ? "center" : "stretch" }}>
             <Image
                 source={{ uri: value }}
                 resizeMode="cover"
                 resizeMethod="resize"
-                style={isAvatar
+                style={isBadge
+                    ? { width: 48, height: 48, borderRadius: 8 }
+                    : isAvatar
                     ? { width: 80, height: 80, borderRadius: 40, borderWidth: 3, borderColor: BRAND }
                     : { width: "100%", height: 100, borderRadius: 8 }}
             />
@@ -733,7 +735,12 @@ export default function CustomProfileEditor({ onClose }: { onClose: () => void; 
 
                 <TextInput label={t("Username")} value={data.username ?? ""} placeholder="my_username_00" autoCapitalize="none" autoCorrect={false} onChange={(v: string) => set("username", v)} />
                 <TextInput label={t("Display name")} value={data.globalName ?? ""} placeholder={t("My Name")} onChange={(v: string) => set("globalName", v)} />
+                <ImageField label={t("Custom picture badge (link or file)")} value={data.badgeImage ?? ""} onChange={v => set("badgeImage", v || undefined)} isBadge={true} />
+                <TextInput label={t("Picture badge name")} value={data.badgeLabel ?? ""} placeholder={t("Custom badge")} onChange={(v: string) => set("badgeLabel", v.slice(0, 30) || undefined)} />
                 <ImageField label={t("Profile picture")} value={data.avatar ?? ""} onChange={v => set("avatar", v)} isAvatar={true} />
+                <TableRowGroup title={t("Tags")}>
+                    <TableSwitchRow label={t("Show APP tag")} subLabel={t("An APP tag next to your name in the chat and on your profile. Press Save for it to show")} value={data.appTag ?? false} onValueChange={(v: boolean) => set("appTag", v)} />
+                </TableRowGroup>
                 <TableRowGroup title={t("Nitro")}>
                     <TableSwitchRow label={t("Simulate Nitro")} subLabel={t("Enables gradient profile color")} value={data.nitro ?? false} onValueChange={(v: boolean) => set("nitro", v)} />
                 </TableRowGroup>

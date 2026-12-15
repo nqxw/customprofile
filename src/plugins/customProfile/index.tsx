@@ -11,8 +11,8 @@
  */
 
 import { t, tx } from "@core/i18n";
-import { after, instead } from "@lib/api/patcher";
-import { findByProps } from "@metro";
+import { after, before, instead } from "@lib/api/patcher";
+import { findByName, findByProps } from "@metro";
 import { NavigationNative } from "@metro/common";
 import { Button, Stack } from "@metro/common/components";
 
@@ -141,6 +141,24 @@ function mergeRecord(source: any, merged: Record<string, unknown>, key: string) 
     return out;
 }
 
+/**
+ * The message as Discord draws it, with its author marked as an app when that author chose the APP tag. A message's
+ * author is its own record, separate from the user store's, so the tag has to be on this one for the chat to draw it
+ */
+function withAppTag(message: any) {
+    try {
+        const author = message?.author;
+        if (!author?.id || author.bot) return message;
+        const pd = getProfileDataFor(author.id);
+        if (!pd?.appTag) return message;
+        const key = `${author.id}:${dataVersion()}`;
+        const botAuthor = mergeRecord(author, { bot: true, isNonUserBot: () => true }, key);
+        return mergeRecord(message, { author: botAuthor }, key);
+    } catch {
+        return message;
+    }
+}
+
 function monthsAgo(months: number) {
     const date = new Date();
     date.setMonth(date.getMonth() - months);
@@ -217,6 +235,10 @@ function fakeUser(user: any, forceMe?: boolean) {
         if (nameplate) setProp("collectibles", { ...real.collectibles, nameplate: { ...nameplate, expiresAt: null } });
         const nameStyle = knownNameStyle(pd.displayNameStyles);
         if (nameStyle) setProp("displayNameStyles", nameStyle);
+        if (pd.appTag) {
+            setProp("bot", true);
+            setProp("isNonUserBot", () => true, false);
+        }
         const flags = pd.badgeFlags != null && pd.badgeFlags > 0 ? pd.badgeFlags : undefined;
         setProp("publicFlags", flags ?? real.publicFlags);
         setProp("flags", flags ?? real.flags);
@@ -473,6 +495,18 @@ const plugin = definePlugin({
             if (name && typeof row.username === "string" && row.username === (real.globalName || real.username)) row.username = name;
             if (pd.avatar && typeof row.avatarURL === "string") row.avatarURL = sizedPicture(pd.avatar, 128, 128);
         }, RowOrder.REPLACE)));
+
+        // The APP tag next to the name in the chat
+        optional("The APP tag in the chat", () => {
+            const RowManager = findByName("RowManager");
+            if (typeof RowManager?.prototype?.generate !== "function") throw new Error("Discord's message rows weren't found");
+            cleanup(before("generate", RowManager.prototype, (args: any[]) => {
+                const options = args?.[0];
+                if (!options?.message) return;
+                const message = withAppTag(options.message);
+                return message === options.message ? undefined : [{ ...options, message }, ...args.slice(1)];
+            }));
+        });
 
         // Badges: on the profile, and in Discord's "Customize your badges" panel
         const refreshBadges = () => optional("Badges", () => {

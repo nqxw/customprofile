@@ -20,6 +20,12 @@ export interface CustomProfileData {
     badgeFlags?: number;
     createdAt?: string;
     nitro?: boolean;
+    /** Shows the small "APP" tag next to the name */
+    appTag?: boolean;
+    /** A badge drawn from a picture: a link (Discord or imgur) or a picture picked on this phone */
+    badgeImage?: string;
+    /** What the picture badge says when tapped */
+    badgeLabel?: string;
     nitroLevel?: number;
     boostMonths?: number;
     email?: string;
@@ -311,13 +317,14 @@ export function hasAnyCustomData(pd: CustomProfileData | null | undefined): bool
         || pd.tieredBadges && Object.keys(pd.tieredBadges).length
         || pd.nitroLevel != null && pd.nitroLevel >= 0
         || pd.boostMonths != null && pd.boostMonths >= 0
-        || pd.nitro || pd.oldName || pd.createdAt);
+        || pd.nitro || pd.appTag || pd.badgeImage || pd.oldName || pd.createdAt);
 }
 
 export function hasCustomBadgesConfigured(pd: CustomProfileData | null | undefined): boolean {
     if (!pd) return false;
     return !!(pd.badgeFlags != null && pd.badgeFlags > 0
         || pd.customBadgeIds?.length
+        || pd.badgeImage
         || pd.tieredBadges && Object.keys(pd.tieredBadges).length
         || pd.nitroLevel != null && pd.nitroLevel >= 0
         || pd.boostMonths != null && pd.boostMonths >= 0);
@@ -394,5 +401,6 @@ export function buildBadges(data: CustomProfileData, translate: (s: string, valu
             push({ key: `tier_${type.key}`, icon: type.tiers[tier].icon, label: `${translate(type.label)} - ${translate(type.tiers[tier].label)}` });
         }
     }
+    if (data.badgeImage) push({ key: "custom_image", icon: data.badgeImage, label: data.badgeLabel || translate("Custom badge") });
     return out;
 }
