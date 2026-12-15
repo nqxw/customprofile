@@ -4121,13 +4121,13 @@ var customProfile = (()=>{
     });
     init_libs();
     init_react_native();
+    init_react();
     // src/plugins/customProfile/index.tsx
     init_libs();
     init_libs();
     init_libs();
     init_libs();
     init_libs();
-    init_react();
     // shims/api.js
     var definePlugin = (def)=>def;
     function onSettingChange(store2, cb) {
@@ -4513,38 +4513,9 @@ var customProfile = (()=>{
     function OpenButton() {
         var navigation = NavigationNative.useNavigation();
         var JoinCard2 = (init_JoinCard(), __toCommonJS(JoinCard_exports)).default;
-        var TableRowGroupC = TableRowGroup, TableSwitchRowC = TableSwitchRow;
-        var [appTag, setAppTag] = useState(()=>{
-            var _myId;
-            return !!accountData((_myId = myId()) !== null && _myId !== void 0 ? _myId : "").appTag;
-        });
-        var toggleAppTag = (value)=>{
-            var id = myId();
-            if (!id) return toastError(new Error("No account is logged in"));
-            try {
-                setAppTag(value);
-                saveAccount(id, _object_spread_props(_object_spread({}, accountData(id)), {
-                    appTag: value
-                }));
-                var mine = currentSharable();
-                if ((mine === null || mine === void 0 ? void 0 : mine.id) === id) (init_publish(), __toCommonJS(publish_exports)).shareMyProfile(id, mine.data).catch((e)=>console.error("[Sycord] CustomProfile couldn't share the profile", e));
-            } catch (e) {
-                setAppTag(!value);
-                toastError(e);
-            }
-        };
         return /* @__PURE__ */ jsxs(Stack, {
             spacing: 12,
             children: [
-                /* @__PURE__ */ jsx(TableRowGroupC, {
-                    title: t("Tags"),
-                    children: /* @__PURE__ */ jsx(TableSwitchRowC, {
-                        label: t("Show APP tag"),
-                        subLabel: t("An APP tag next to your name in the chat and on your profile. People using this plugin see it too"),
-                        value: appTag,
-                        onValueChange: toggleAppTag
-                    })
-                }),
                 /* @__PURE__ */ jsx(Button, {
                     text: t("Open Custom Profile"),
                     variant: "primary",
@@ -5147,7 +5118,10 @@ var customProfile = (()=>{
     });
     var customProfile_default = plugin;
     // src/index.tsx
+    init_publish();
+    init_store();
     init_jsx();
+    var BUILD = "build 2026-12-15 c";
     var cleanups = [];
     var store = vendetta.plugin.storage;
     var _store_key;
@@ -5163,6 +5137,28 @@ var customProfile = (()=>{
     function Settings() {
         vendetta.storage.useProxy(store);
         var Open = customProfile_default.SettingsComponent;
+        var [appTag, setAppTag] = useState(()=>{
+            var _myId;
+            return !!accountData((_myId = myId()) !== null && _myId !== void 0 ? _myId : "").appTag;
+        });
+        var [problem, setProblem] = useState("");
+        var toggleAppTag = (value)=>{
+            var id = myId();
+            if (!id) return setProblem("No account is signed in yet. Open Discord's chat once and try again.");
+            try {
+                setProblem("");
+                setAppTag(value);
+                saveAccount(id, _object_spread_props(_object_spread({}, accountData(id)), {
+                    appTag: value
+                }));
+                var mine = currentSharable();
+                if ((mine === null || mine === void 0 ? void 0 : mine.id) === id) shareMyProfile(id, mine.data).catch((e)=>vendetta.logger.error("CustomProfile couldn't share the profile", e));
+            } catch (e) {
+                setAppTag(!value);
+                var _e_message;
+                setProblem(String((_e_message = e === null || e === void 0 ? void 0 : e.message) !== null && _e_message !== void 0 ? _e_message : e));
+            }
+        };
         return /* @__PURE__ */ jsx(ScrollView, {
             contentContainerStyle: {
                 padding: 16
@@ -5170,6 +5166,20 @@ var customProfile = (()=>{
             children: /* @__PURE__ */ jsxs(Stack, {
                 spacing: 16,
                 children: [
+                    /* @__PURE__ */ jsxs(TableRowGroup, {
+                        title: "Tags (".concat(BUILD, ")"),
+                        children: [
+                            /* @__PURE__ */ jsx(TableSwitchRow, {
+                                label: "Show APP tag",
+                                subLabel: "An APP tag next to your name in the chat and on your profile. People using this plugin see it too",
+                                value: appTag,
+                                onValueChange: toggleAppTag
+                            }),
+                            problem ? /* @__PURE__ */ jsx(TableRow, {
+                                label: problem
+                            }) : null
+                        ]
+                    }),
                     /* @__PURE__ */ jsx(TableRowGroup, {
                         title: "CustomProfile",
                         children: /* @__PURE__ */ jsx(TableSwitchRow, {
@@ -5197,8 +5207,12 @@ var customProfile = (()=>{
                             var [label, value] = param;
                             return /* @__PURE__ */ jsx(TableRow, {
                                 label,
-                                trailing: store.button === value ? /* @__PURE__ */ jsx(Text, {
-                                    variant: "text-md/bold",
+                                trailing: store.button === value ? /* @__PURE__ */ jsx(Text2, {
+                                    style: {
+                                        color: "#23a55a",
+                                        fontSize: 18,
+                                        fontWeight: "700"
+                                    },
                                     children: "\u2713"
                                 }) : void 0,
                                 onPress: ()=>store.button = value
