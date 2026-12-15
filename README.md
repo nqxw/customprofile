@@ -1,24 +1,10 @@
-# CustomProfile
+# CustomRpc+
 
-The CustomProfile plugin from [Endcord Mobile](https://github.com/Endcord/endcord-mobile), packaged to install on its own.
-Needs Sycord, or another client with the same `window.bunny` plugin interface. English only.
-Not yet tested on a phone.
+Endcord Mobile's CustomRPC as a standalone plugin, with presets and up to five RPCs at once. Needs Sycord or a client with the same plugin interface.
+Not yet tested on a phone. Turn off the built-in CustomRPC before using this one.
 
-## Install
+Install address: `https://raw.githubusercontent.com/<you>/<repository>/main/`
 
-1. Put these files at the top of a public GitHub repository (branch `main`).
-2. In the app, add a plugin with this address (keep the final slash):
-   `https://raw.githubusercontent.com/<you>/<repository>/main/`
-3. In Sycord, turn off the built-in CustomProfile first so the two don't clash.
+Build: `npm install && npm run build`. License: GPL-3.0-or-later.
 
-Shared profiles are posted to a channel in Endcord's Discord server, so you have to join it to share or see them.
-Only people running this or a compatible plugin see them. Client mods are against Discord's Terms of Service.
-
-## Build
-
-`npm install && npm run build`
-
-## License
-
-GPL-3.0-or-later. Original code © 2026 rootpoi and contributors. Modified December 2026: repackaged as a standalone plugin.
-
+Original code © 2026 rootpoi and contributors (Endcord). Modified December 2026 by sy.

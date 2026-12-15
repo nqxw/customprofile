@@ -1,11 +1,11 @@
 {
-    "name": "CustomProfile",
-    "description": "Customise your profile and see the profiles others shared. Based on Endcord's plugin.",
+    "name": "CustomRpc+",
+    "description": "A custom Rich Presence with app and game presets. Based on Endcord's plugin.",
     "authors": [
         {
             "name": "sy"
         }
     ],
     "main": "index.js",
-    "hash": "b579af84b08c508c63f9303b3d753ed8474123887dd6e8e0c93e89083b20630f"
+    "hash": "4e40075daa114628e364f67177253bf7d18ae503cce4288c7d7232c85e9d1ab9"
 }
