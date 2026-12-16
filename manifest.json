@@ -1,5 +1,5 @@
 {
-    "name": "CustomProfile",
+    "name": "CustomProfile+",
     "description": "Customise your profile and see the profiles others shared. Based on Endcord's plugin.",
     "authors": [
         {
@@ -7,5 +7,5 @@
         }
     ],
     "main": "index.js",
-    "hash": "043443d02546e9599077529e4558aed56e96d95947559105f89d0d59d549e3d7"
+    "hash": "6283614c61afdbde29abc511b5fcc4fbf1480f3ebf277bb2dd4be214d76c30c3"
 }

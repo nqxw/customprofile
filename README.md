@@ -1,6 +1,6 @@
-# CustomProfile
+# CustomProfile+
 
-The CustomProfile plugin from [Endcord Mobile](https://github.com/Endcord/endcord-mobile), packaged to install on its own.
+The CustomProfile+ plugin (Endcord Mobile's CustomProfile with extras: an APP tag, a picture badge and more), from [Endcord Mobile](https://github.com/Endcord/endcord-mobile), packaged to install on its own.
 Needs Sycord, or another client with the same `window.bunny` plugin interface. English only.
 Not yet tested on a phone.
 

@@ -1,4 +1,10 @@
-(()=>{function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) {
+(()=>{function _assert_this_initialized(self) {
+    if (self === void 0) {
+        throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+    }
+    return self;
+}
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) {
     try {
         var info = gen[key](arg);
         var value = info.value;
@@ -27,6 +33,29 @@ function _async_to_generator(fn) {
         });
     };
 }
+function _call_super(_this, derived, args) {
+    derived = _get_prototype_of(derived);
+    return _possible_constructor_return(_this, _is_native_reflect_construct() ? Reflect.construct(derived, args || [], _get_prototype_of(_this).constructor) : derived.apply(_this, args));
+}
+function _class_call_check(instance, Constructor) {
+    if (!(instance instanceof Constructor)) {
+        throw new TypeError("Cannot call a class as a function");
+    }
+}
+function _defineProperties(target, props) {
+    for(var i = 0; i < props.length; i++){
+        var descriptor = props[i];
+        descriptor.enumerable = descriptor.enumerable || false;
+        descriptor.configurable = true;
+        if ("value" in descriptor) descriptor.writable = true;
+        Object.defineProperty(target, descriptor.key, descriptor);
+    }
+}
+function _create_class(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties(Constructor.prototype, protoProps);
+    if (staticProps) _defineProperties(Constructor, staticProps);
+    return Constructor;
+}
 function _define_property(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
@@ -39,6 +68,25 @@ function _define_property(obj, key, value) {
         obj[key] = value;
     }
     return obj;
+}
+function _get_prototype_of(o) {
+    _get_prototype_of = Object.setPrototypeOf ? Object.getPrototypeOf : function getPrototypeOf(o) {
+        return o.__proto__ || Object.getPrototypeOf(o);
+    };
+    return _get_prototype_of(o);
+}
+function _inherits(subClass, superClass) {
+    if (typeof superClass !== "function" && superClass !== null) {
+        throw new TypeError("Super expression must either be null or a function");
+    }
+    subClass.prototype = Object.create(superClass && superClass.prototype, {
+        constructor: {
+            value: subClass,
+            writable: true,
+            configurable: true
+        }
+    });
+    if (superClass) _set_prototype_of(subClass, superClass);
 }
 function _object_spread(target) {
     for(var i = 1; i < arguments.length; i++){
@@ -106,11 +154,42 @@ function _object_without_properties_loose(source, excluded) {
     }
     return target;
 }
+function _possible_constructor_return(self, call) {
+    if (call && (_type_of(call) === "object" || typeof call === "function")) {
+        return call;
+    }
+    return _assert_this_initialized(self);
+}
+function _set_prototype_of(o, p) {
+    _set_prototype_of = Object.setPrototypeOf || function setPrototypeOf(o, p) {
+        o.__proto__ = p;
+        return o;
+    };
+    return _set_prototype_of(o, p);
+}
+function _type_of(obj) {
+    "@swc/helpers - typeof";
+    return obj && typeof Symbol !== "undefined" && obj.constructor === Symbol ? "symbol" : typeof obj;
+}
+function _is_native_reflect_construct() {
+    try {
+        var result = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {}));
+    } catch (_) {}
+    return (_is_native_reflect_construct = function() {
+        return !!result;
+    })();
+}
 var customProfile = (()=>{
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames = Object.getOwnPropertyNames;
     var __hasOwnProp = Object.prototype.hasOwnProperty;
+    var __defNormalProp = (obj, key, value)=>key in obj ? __defProp(obj, key, {
+            enumerable: true,
+            configurable: true,
+            writable: true,
+            value
+        }) : obj[key] = value;
     var __esm = (fn, res)=>function __init() {
             return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
         };
@@ -135,6 +214,7 @@ var customProfile = (()=>{
     var __toCommonJS = (mod)=>__copyProps(__defProp({}, "__esModule", {
             value: true
         }), mod);
+    var __publicField = (obj, key, value)=>__defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
     // shims/libs.js
     function getNativeModule() {
         for(var _len = arguments.length, names = new Array(_len), _key = 0; _key < _len; _key++){
@@ -196,10 +276,10 @@ var customProfile = (()=>{
         }
     });
     // shims/react.js
-    var memo, startTransition, useCallback, useEffect, useMemo, useState;
+    var Component, memo, startTransition, useCallback, useEffect, useMemo, useState;
     var init_react = __esm({
         "shims/react.js" () {
-            ({ memo, startTransition, useCallback, useEffect, useMemo, useState } = window.bunny.metro.common.React);
+            ({ Component, memo, startTransition, useCallback, useEffect, useMemo, useState } = window.bunny.metro.common.React);
         }
     });
     // shims/jsx.js
@@ -5121,7 +5201,7 @@ var customProfile = (()=>{
     init_publish();
     init_store();
     init_jsx();
-    var BUILD = "build 2026-12-15 c";
+    var BUILD = "build 2026-12-16 a";
     var cleanups = [];
     var store = vendetta.plugin.storage;
     var _store_key;
@@ -5137,24 +5217,25 @@ var customProfile = (()=>{
     function Settings() {
         vendetta.storage.useProxy(store);
         var Open = customProfile_default.SettingsComponent;
-        var [appTag, setAppTag] = useState(()=>{
-            var _myId;
-            return !!accountData((_myId = myId()) !== null && _myId !== void 0 ? _myId : "").appTag;
-        });
+        var [, redraw] = useState(0);
         var [problem, setProblem] = useState("");
+        var appTag = false;
+        try {
+            var _myId;
+            appTag = !!accountData((_myId = myId()) !== null && _myId !== void 0 ? _myId : "").appTag;
+        } catch (e) {}
         var toggleAppTag = (value)=>{
             var id = myId();
             if (!id) return setProblem("No account is signed in yet. Open Discord's chat once and try again.");
             try {
                 setProblem("");
-                setAppTag(value);
                 saveAccount(id, _object_spread_props(_object_spread({}, accountData(id)), {
                     appTag: value
                 }));
+                redraw((n)=>n + 1);
                 var mine = currentSharable();
-                if ((mine === null || mine === void 0 ? void 0 : mine.id) === id) shareMyProfile(id, mine.data).catch((e)=>vendetta.logger.error("CustomProfile couldn't share the profile", e));
+                if ((mine === null || mine === void 0 ? void 0 : mine.id) === id) shareMyProfile(id, mine.data).catch((e)=>vendetta.logger.error("CustomProfile+ couldn't share the profile", e));
             } catch (e) {
-                setAppTag(!value);
                 var _e_message;
                 setProblem(String((_e_message = e === null || e === void 0 ? void 0 : e.message) !== null && _e_message !== void 0 ? _e_message : e));
             }
@@ -5181,10 +5262,10 @@ var customProfile = (()=>{
                         ]
                     }),
                     /* @__PURE__ */ jsx(TableRowGroup, {
-                        title: "CustomProfile",
+                        title: "CustomProfile+",
                         children: /* @__PURE__ */ jsx(TableSwitchRow, {
                             label: "Show other people's shared profiles",
-                            value: store.showOthers,
+                            value: !!store.showOthers,
                             onValueChange: (v)=>store.showOthers = v
                         })
                     }),
@@ -5226,6 +5307,81 @@ var customProfile = (()=>{
             })
         });
     }
+    var Guard = /*#__PURE__*/ function(Component) {
+        "use strict";
+        _inherits(Guard, Component);
+        function Guard() {
+            _class_call_check(this, Guard);
+            var _this;
+            _this = _call_super(this, Guard, arguments);
+            __publicField(_this, "state", {
+                error: null
+            });
+            return _this;
+        }
+        _create_class(Guard, [
+            {
+                key: "render",
+                value: function render() {
+                    var { error } = this.state;
+                    if (!error) return this.props.children;
+                    var _error_name, _error_message, _error_stack;
+                    var text2 = "".concat((_error_name = error === null || error === void 0 ? void 0 : error.name) !== null && _error_name !== void 0 ? _error_name : "Error", ": ").concat((_error_message = error === null || error === void 0 ? void 0 : error.message) !== null && _error_message !== void 0 ? _error_message : error, "\n\n").concat(String((_error_stack = error === null || error === void 0 ? void 0 : error.stack) !== null && _error_stack !== void 0 ? _error_stack : "").split("\n").slice(0, 12).join("\n"));
+                    return /* @__PURE__ */ jsxs(ScrollView, {
+                        contentContainerStyle: {
+                            padding: 16
+                        },
+                        children: [
+                            /* @__PURE__ */ jsx(Text2, {
+                                style: {
+                                    color: "#f2f3f5",
+                                    fontSize: 18,
+                                    fontWeight: "700",
+                                    marginBottom: 8
+                                },
+                                children: "CustomProfile+'s settings hit a problem (".concat(BUILD, ")")
+                            }),
+                            /* @__PURE__ */ jsx(Text2, {
+                                selectable: true,
+                                style: {
+                                    color: "#dbdee1",
+                                    fontSize: 12
+                                },
+                                children: text2
+                            }),
+                            /* @__PURE__ */ jsx(Text2, {
+                                onPress: ()=>this.setState({
+                                        error: null
+                                    }),
+                                style: {
+                                    color: "#5865f2",
+                                    fontSize: 16,
+                                    marginTop: 16
+                                },
+                                children: "Open the settings again"
+                            })
+                        ]
+                    });
+                }
+            }
+        ], [
+            {
+                key: "getDerivedStateFromError",
+                value: function getDerivedStateFromError(error) {
+                    return {
+                        error
+                    };
+                }
+            }
+        ]);
+        return Guard;
+    }(Component);
+    var SettingsScreen = ()=>{
+        var View2 = Guard;
+        return /* @__PURE__ */ jsx(View2, {
+            children: /* @__PURE__ */ jsx(Settings, {})
+        });
+    };
     var index_default = {
         onLoad () {
             Promise.resolve(customProfile_default.start({
@@ -5238,7 +5394,7 @@ var customProfile = (()=>{
                     return void cleanups.push(...fns.filter((f)=>typeof f === "function"));
                 }
             })).catch((e)=>{
-                vendetta.logger.error("CustomProfile didn't start", e);
+                vendetta.logger.error("CustomProfile+ didn't start", e);
                 stop();
             });
         },
@@ -5249,7 +5405,7 @@ var customProfile = (()=>{
             });
             stop();
         },
-        settings: Settings
+        settings: SettingsScreen
     };
     return __toCommonJS(index_exports);
 })();
