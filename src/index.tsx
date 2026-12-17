@@ -8,7 +8,7 @@ import { shareMyProfile } from "./plugins/customProfile/publish";
 import { accountData, currentSharable, myId, saveAccount } from "./plugins/customProfile/store";
 
 // Shown at the top of the settings, so it's plain which file the phone is running
-const BUILD = "build 2026-12-16 a";
+const BUILD = "build 2026-12-17 a";
 
 const cleanups: Array<() => unknown> = [];
 const store = vendetta.plugin.storage as any;
