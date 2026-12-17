@@ -31,6 +31,8 @@ export interface CustomProfileData {
     email?: string;
     phone?: string;
     customBadgeIds?: string[];
+    /** The order the shown badges are drawn in, as the keys buildBadges gives them. Badges not named here follow, in the usual order */
+    badgeOrder?: string[];
     /** Tier index per tiered badge type, see TIERED_BADGES */
     tieredBadges?: Record<string, number>;
     oldName?: string;
@@ -402,5 +404,14 @@ export function buildBadges(data: CustomProfileData, translate: (s: string, valu
         }
     }
     if (data.badgeImage) push({ key: "custom_image", icon: data.badgeImage, label: data.badgeLabel || translate("Custom badge") });
-    return out;
+    return orderBadges(out, data.badgeOrder);
+}
+
+/** The picked order first, then anything not named in it (a badge picked later) in the usual order. Nothing is added or lost */
+export function orderBadges<T extends { key: string; }>(badges: T[], order?: string[]): T[] {
+    if (!Array.isArray(order) || !order.length) return badges;
+    const rank = new Map<string, number>();
+    order.forEach((key, i) => { if (!rank.has(key)) rank.set(key, i); });
+    const listed = badges.filter(b => rank.has(b.key)).sort((a, b) => rank.get(a.key)! - rank.get(b.key)!);
+    return [...listed, ...badges.filter(b => !rank.has(b.key))];
 }

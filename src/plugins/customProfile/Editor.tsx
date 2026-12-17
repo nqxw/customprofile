@@ -23,7 +23,7 @@ import { getStore } from "../common";
 import { toastError } from "../hooks";
 import { choose, pickColor, pickDate, prompt } from "../ui/dialogs";
 import {
-    AVATAR_DECORATIONS, BADGES, BOOST_ICONS, BOOST_LABELS, CollectibleType, type CustomProfileData, type DisplayNameStyles, getDecorationUrl,
+    AVATAR_DECORATIONS, BADGES, BOOST_ICONS, BOOST_LABELS, buildBadges, CollectibleType, type CustomProfileData, type DisplayNameStyles, getDecorationUrl,
     GIFT_IDS, GIFT_TIER_NAMES, NITRO_LEVELS, OLD_NAME_BADGE_ICON, type SavedPreset, shopThumbnail, SPECIAL_BADGES, TIERED_BADGES
 } from "./data";
 import { nameEffects, nameFonts } from "./discordTables";
@@ -376,6 +376,39 @@ const BadgePicker = memo(function BadgePicker({ set, ...data }: BadgeData & { se
                 </View>
             </Stack>;
         })}
+    </Stack>;
+});
+
+type OrderData = BadgeData & Pick<CustomProfileData, "badgeImage" | "badgeLabel" | "badgeOrder">;
+
+/** The badges that will show, with arrows to change where each one sits. Cluecord-style: the first one is drawn first */
+const BadgeOrder = memo(function BadgeOrder({ set, ...data }: OrderData & { set: Setter; }) {
+    const styles = useStyles();
+    const shown = buildBadges(data as CustomProfileData, t);
+    const keys = shown.map(b => b.key);
+    const save = (next: string[]) => set("badgeOrder", next);
+    const move = (from: number, to: number) => {
+        if (to < 0 || to >= keys.length) return;
+        const next = [...keys];
+        [next[from], next[to]] = [next[to], next[from]];
+        save(next);
+    };
+    if (shown.length < 2) return null;
+    const arrow = (label: string, enabled: boolean, onPress: () => void, name: string) =>
+        <Pressable onPress={enabled ? onPress : undefined} disabled={!enabled} accessibilityRole="button" accessibilityLabel={name} hitSlop={6}
+            style={[styles.pill, { opacity: enabled ? 1 : 0.35, minWidth: 40, justifyContent: "center" }]}>
+            <PlainText style={styles.pillLabel}>{label}</PlainText>
+        </Pressable>;
+    return <Stack spacing={10}>
+        <SectionLabel>{t("Badge order")}</SectionLabel>
+        <PlainText style={styles.pillLabel}>{t("The first badge is drawn first. Use the arrows to move a badge.")}</PlainText>
+        {shown.map((b, i) => <View key={b.key} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={{ flex: 1 }}><Pill label={`${i + 1}. ${b.label}`} icon={b.icon} active={false} onPress={() => { }} /></View>
+            {arrow("⇈", i > 0, () => move(i, 0), `${b.label}: move to the start`)}
+            {arrow("▲", i > 0, () => move(i, i - 1), `${b.label}: move earlier`)}
+            {arrow("▼", i < keys.length - 1, () => move(i, i + 1), `${b.label}: move later`)}
+        </View>)}
+        {data.badgeOrder?.length ? <View style={styles.wrap}><Pill label={t("Back to the usual order")} active={false} onPress={() => set("badgeOrder", undefined)} /></View> : null}
     </Stack>;
 });
 
@@ -768,6 +801,18 @@ export default function CustomProfileEditor({ onClose }: { onClose: () => void; 
                     oldName={data.oldName}
                     set={set}
                 /> : <ActivityIndicator style={{ marginVertical: 24 }} />}
+                {stage >= 2 ? <BadgeOrder
+                    badgeFlags={data.badgeFlags}
+                    nitroLevel={data.nitroLevel}
+                    boostMonths={data.boostMonths}
+                    customBadgeIds={data.customBadgeIds}
+                    tieredBadges={data.tieredBadges}
+                    oldName={data.oldName}
+                    badgeImage={data.badgeImage}
+                    badgeLabel={data.badgeLabel}
+                    badgeOrder={data.badgeOrder}
+                    set={set}
+                /> : null}
                 {stage >= 2 && (data.nitroLevel ?? -1) >= 0 && <DateField label={t("Nitro date")} value={data.nitroSince ?? ""} onChange={v => set("nitroSince", v || undefined)} />}
                 {stage >= 3 && <>
                     <Divider />

@@ -56,7 +56,7 @@ const PRIVATE_KEYS = ["email", "phone", "createdAt", "copiedUserId"] as const;
 export const SHARED_KEYS = [
     "username", "globalName", "bio", "pronouns", "oldName", "avatar", "banner", "accentColor", "accentColor2", "badgeFlags",
     "nitroLevel", "nitroSince", "boostMonths", "nitro", "appTag", "badgeImage", "badgeLabel", "decorationAsset", "profileEffectId", "profileFrameId",
-    "customBadgeIds", "tieredBadges", "nameplate", "displayNameStyles",
+    "customBadgeIds", "badgeOrder", "tieredBadges", "nameplate", "displayNameStyles",
 ] as const;
 
 const text = (value: unknown, max: number) => typeof value === "string" && value.length <= max ? value : undefined;
@@ -103,6 +103,11 @@ export function sanitizeShared(raw: unknown): CustomProfileData | null {
         // Each once, and none that names something every object has
         const ids = [...new Set(r.customBadgeIds.filter(id => matching(id, TOKEN) && !isObjectsOwnName(id as string)))];
         if (ids.length) out.customBadgeIds = ids as string[];
+    }
+    if (Array.isArray(r.badgeOrder) && r.badgeOrder.length <= 60) {
+        // Names of badges, each once; they're only looked up in a list, never used as the name of a property
+        const order = [...new Set(r.badgeOrder.filter(key => matching(key, TOKEN) && !isObjectsOwnName(key as string)))];
+        if (order.length) out.badgeOrder = order as string[];
     }
     if (isRecord(r.tieredBadges)) {
         const tiers: Record<string, number> = {};
