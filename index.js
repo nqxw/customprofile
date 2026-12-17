@@ -711,7 +711,19 @@ var customProfile = (()=>{
             icon: data.badgeImage,
             label: data.badgeLabel || translate("Custom badge")
         });
-        return out;
+        return orderBadges(out, data.badgeOrder);
+    }
+    function orderBadges(badges, order) {
+        if (!Array.isArray(order) || !order.length) return badges;
+        var rank = /* @__PURE__ */ new Map();
+        order.forEach((key, i)=>{
+            if (!rank.has(key)) rank.set(key, i);
+        });
+        var listed = badges.filter((b2)=>rank.has(b2.key)).sort((a, b2)=>rank.get(a.key) - rank.get(b2.key));
+        return [
+            ...listed,
+            ...badges.filter((b2)=>!rank.has(b2.key))
+        ];
     }
     var FLAG, OLD_NAME_BADGE_ICON, BADGES, SPECIAL_BADGES, GIFT_IDS, GIFT_TIER_NAMES, NITRO_LEVELS, NITRO_LEVEL_MONTHS, BOOST_LABELS, BOOST_MONTHS, BOOST_ICONS, TIERED_BADGES, AVATAR_DECORATIONS, CollectibleType;
     var init_data = __esm({
@@ -1409,6 +1421,12 @@ var customProfile = (()=>{
             ];
             if (ids.length) out.customBadgeIds = ids;
         }
+        if (Array.isArray(r.badgeOrder) && r.badgeOrder.length <= 60) {
+            var order = [
+                ...new Set(r.badgeOrder.filter((key)=>matching(key, TOKEN) && !isObjectsOwnName(key)))
+            ];
+            if (order.length) out.badgeOrder = order;
+        }
         if (isRecord(r.tieredBadges)) {
             var tiers = {};
             for (var [key, tier] of Object.entries(r.tieredBadges).slice(0, 20)){
@@ -1606,6 +1624,7 @@ var customProfile = (()=>{
                 "profileEffectId",
                 "profileFrameId",
                 "customBadgeIds",
+                "badgeOrder",
                 "tieredBadges",
                 "nameplate",
                 "displayNameStyles"
@@ -3348,6 +3367,18 @@ var customProfile = (()=>{
                                     marginVertical: 24
                                 }
                             }),
+                            stage >= 2 ? /* @__PURE__ */ jsx(BadgeOrder, {
+                                badgeFlags: data.badgeFlags,
+                                nitroLevel: data.nitroLevel,
+                                boostMonths: data.boostMonths,
+                                customBadgeIds: data.customBadgeIds,
+                                tieredBadges: data.tieredBadges,
+                                oldName: data.oldName,
+                                badgeImage: data.badgeImage,
+                                badgeLabel: data.badgeLabel,
+                                badgeOrder: data.badgeOrder,
+                                set
+                            }) : null,
                             stage >= 2 && ((_data_nitroLevel = data.nitroLevel) !== null && _data_nitroLevel !== void 0 ? _data_nitroLevel : -1) >= 0 && /* @__PURE__ */ jsx(DateField, {
                                 label: t("Nitro date"),
                                 value: (_data_nitroSince = data.nitroSince) !== null && _data_nitroSince !== void 0 ? _data_nitroSince : "",
@@ -3499,7 +3530,7 @@ var customProfile = (()=>{
             })
         });
     }
-    var BRAND, useStyles, Pill, PICKER_DEFAULTS, toHex, BadgePicker, EMPTY_SHOP, GRID_GAP, GridTile, ShopGrid, EFFECT_TILE, EFFECT_ASPECT, EFFECT_THUMB_WIDTH, DECORATION_TILE, DECORATION_THUMB, NAMEPLATE_TILE, NAMEPLATE_THUMB, FRAME_THUMB, DecorationPicker, EffectPicker, FramePicker, NameplatePicker, NAME_COLOR, NameStylePicker, avatarOf, LAST_STAGE, ONE_ROW_WIDTH;
+    var BRAND, useStyles, Pill, PICKER_DEFAULTS, toHex, BadgePicker, BadgeOrder, EMPTY_SHOP, GRID_GAP, GridTile, ShopGrid, EFFECT_TILE, EFFECT_ASPECT, EFFECT_THUMB_WIDTH, DECORATION_TILE, DECORATION_THUMB, NAMEPLATE_TILE, NAMEPLATE_THUMB, FRAME_THUMB, DecorationPicker, EffectPicker, FramePicker, NameplatePicker, NAME_COLOR, NameStylePicker, avatarOf, LAST_STAGE, ONE_ROW_WIDTH;
     var init_Editor = __esm({
         "src/plugins/customProfile/Editor.tsx" () {
             init_libs();
@@ -3826,6 +3857,90 @@ var customProfile = (()=>{
                                 ]
                             }, type.key);
                         })
+                    ]
+                });
+            });
+            BadgeOrder = memo(function BadgeOrder2(_param) {
+                var { set } = _param, data = _object_without_properties(_param, [
+                    "set"
+                ]);
+                var _data_badgeOrder;
+                var styles = useStyles();
+                var shown2 = buildBadges(data, t);
+                var keys = shown2.map((b2)=>b2.key);
+                var save = (next)=>set("badgeOrder", next);
+                var move = (from, to)=>{
+                    if (to < 0 || to >= keys.length) return;
+                    var next = [
+                        ...keys
+                    ];
+                    [next[from], next[to]] = [
+                        next[to],
+                        next[from]
+                    ];
+                    save(next);
+                };
+                if (shown2.length < 2) return null;
+                var arrow = (label, enabled2, onPress, name)=>/* @__PURE__ */ jsx(Pressable, {
+                        onPress: enabled2 ? onPress : void 0,
+                        disabled: !enabled2,
+                        accessibilityRole: "button",
+                        accessibilityLabel: name,
+                        hitSlop: 6,
+                        style: [
+                            styles.pill,
+                            {
+                                opacity: enabled2 ? 1 : 0.35,
+                                minWidth: 40,
+                                justifyContent: "center"
+                            }
+                        ],
+                        children: /* @__PURE__ */ jsx(Text2, {
+                            style: styles.pillLabel,
+                            children: label
+                        })
+                    });
+                return /* @__PURE__ */ jsxs(Stack, {
+                    spacing: 10,
+                    children: [
+                        /* @__PURE__ */ jsx(SectionLabel, {
+                            children: t("Badge order")
+                        }),
+                        /* @__PURE__ */ jsx(Text2, {
+                            style: styles.pillLabel,
+                            children: t("The first badge is drawn first. Use the arrows to move a badge.")
+                        }),
+                        shown2.map((b2, i)=>/* @__PURE__ */ jsxs(View, {
+                                style: {
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    gap: 8
+                                },
+                                children: [
+                                    /* @__PURE__ */ jsx(View, {
+                                        style: {
+                                            flex: 1
+                                        },
+                                        children: /* @__PURE__ */ jsx(Pill, {
+                                            label: "".concat(i + 1, ". ").concat(b2.label),
+                                            icon: b2.icon,
+                                            active: false,
+                                            onPress: ()=>{}
+                                        })
+                                    }),
+                                    arrow("\u21C8", i > 0, ()=>move(i, 0), "".concat(b2.label, ": move to the start")),
+                                    arrow("\u25B2", i > 0, ()=>move(i, i - 1), "".concat(b2.label, ": move earlier")),
+                                    arrow("\u25BC", i < keys.length - 1, ()=>move(i, i + 1), "".concat(b2.label, ": move later"))
+                                ]
+                            }, b2.key)),
+                        ((_data_badgeOrder = data.badgeOrder) === null || _data_badgeOrder === void 0 ? void 0 : _data_badgeOrder.length) ? /* @__PURE__ */ jsx(View, {
+                            style: styles.wrap,
+                            children: /* @__PURE__ */ jsx(Pill, {
+                                label: t("Back to the usual order"),
+                                active: false,
+                                onPress: ()=>set("badgeOrder", void 0)
+                            })
+                        }) : null
                     ]
                 });
             });
@@ -5201,7 +5316,7 @@ var customProfile = (()=>{
     init_publish();
     init_store();
     init_jsx();
-    var BUILD = "build 2026-12-16 a";
+    var BUILD = "build 2026-12-17 a";
     var cleanups = [];
     var store = vendetta.plugin.storage;
     var _store_key;

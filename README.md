@@ -22,3 +22,7 @@ Only people running this or a compatible plugin see them. Client mods are agains
 
 GPL-3.0-or-later. Original code © 2026 rootpoi and contributors. Modified December 2026: repackaged as a standalone plugin.
 
+
+## Badge order
+
+In the editor, under the badge picker, "Badge order" lists the badges you picked in the order they are drawn. The arrows move a badge earlier or later, and the double arrow sends it to the start. "Back to the usual order" clears it. People using CustomProfile+ or Sycord see your order; Discord's own "Customize your badges" panel still reorders on top of it.
